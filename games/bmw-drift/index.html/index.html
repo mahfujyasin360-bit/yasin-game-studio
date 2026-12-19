@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BMW Drift Pro - YASIN GAME STUDIO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#050810;color:#fff;overflow:hidden}
+.top{display:flex;justify-content:space-between;padding:12px 15px;background:#0a0f1e}
+.top b{color:#00aaff}
+.top a{color:#fff;text-decoration:none;background:#0066ff;padding:6px 12px;border-radius:8px;font-size:13px}
+#game{width:100%;height:58vh;background:#1a2a1a;position:relative;overflow:hidden;border-bottom:3px solid #00aaff}
+#road{position:absolute;left:50%;top:0;width:220px;height:200%;transform:translateX(-50%);background:#222;border-left:4px dashed #fff;border-right:4px dashed #fff}
+#car{position:absolute;left:50%;bottom:30px;width:55px;height:95px;transform:translateX(-50%);font-size:45px;text-align:center;transition:0.08s;z-index:10}
+.score{position:absolute;top:10px;left:10px;background:#000a;padding:8px 12px;border-radius:10px;font-weight:900}
+.speed{position:absolute;top:10px;right:10px;background:#0066ff;padding:8px 12px;border-radius:10px;font-weight:900}
+.controls{padding:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{background:#111c33;border:2px solid #0066ff;color:#fff;padding:16px 5px;border-radius:14px;font-size:20px;font-weight:900;text-align:center;user-select:none}
+.btn:active{background:#0066ff}
+.big{grid-column:span 3;background:#0066ff;text-align:center;padding:14px;border-radius:14px;font-weight:900;font-size:18px}
+.gear-box{display:flex;gap:8px;justify-content:center;margin:5px 0}
+.gear{background:#222;padding:10px 15px;border-radius:10px;font-weight:900;border:1px solid #444}
+.gear.active{background:#ffcc00;color:#000}
+</style>
+</head>
+<body>
+<div class="top"><b>YASIN GAME STUDIO</b><a href="https://mahfujyasin360-bit.github.io/yasin-game-studio/">🏠 HOME</a></div>
+<div id="game">
+<div id="road"></div>
+<div class="score">SCORE: <span id="score">0</span><br>DRIFT: <span id="drift">0</span></div>
+<div class="speed"><span id="speed">0</span> KM/H<br>GEAR: <span id="gearTxt">1</span></div>
+<div id="car">🚗</div>
+</div>
+<div class="gear-box">
+<div class="gear active" id="g1" onclick="setGear(1)">1</div>
+<div class="gear" id="g2" onclick="setGear(2)">2</div>
+<div class="gear" id="g3" onclick="setGear(3)">3</div>
+<div class="gear" id="g4" onclick="setGear(4)">4</div>
+<div class="gear" id="g5" onclick="setGear(5)">5</div>
+</div>
+<div class="controls">
+<div class="btn" ontouchstart="left()" ontouchend="stop()" onmousedown="left()" onmouseup="stop()">⬅️ LEFT</div>
+<div class="btn" ontouchstart="drift()" onmousedown="drift()">💨 DRIFT</div>
+<div class="btn" ontouchstart="right()" ontouchend="stop()" onmousedown="right()" onmouseup="stop()">RIGHT ➡️</div>
+<div class="btn" style="background:#cc0000" ontouchstart="brake()" ontouchend="stopBrake()" onmousedown="brake()" onmouseup="stopBrake()">🛑 BRAKE</div>
+<div class="btn" style="background:#00aa00" ontouchstart="acc()" ontouchend="stopAcc()" onmousedown="acc()" onmouseup="stopAcc()">🚀 ACCEL</div>
+<div class="btn" onclick="resetGame()">🔄 RESET</div>
+</div>
+<div class="big" onclick="startGame()">▶ START GAME</div>
+<script>
+let x=50,speed=0,score=0,driftCount=0,gear=1,dir=0,accOn=false,brakeOn=false,playing=false,interval;
+let car=document.getElementById('car');
+function setGear(g){gear=g;document.querySelectorAll('.gear').forEach(e=>e.classList.remove('active'));document.getElementById('g'+g).classList.add('active');document.getElementById('gearTxt').innerText=g}
+function left(){dir=-1} function right(){dir=1} function stop(){dir=0}
+function acc(){accOn=true} function stopAcc(){accOn=false}
+function brake(){brakeOn=true} function stopBrake(){brakeOn=false}
+function drift(){if(speed>40){driftCount+=10;score+=20;document.getElementById('drift').innerText=driftCount;car.style.transform='translateX(-50%) rotate(20deg)';setTimeout(()=>car.style.transform='translateX(-50%) rotate(0deg)',300)}}
+function startGame(){if(playing) return;playing=true;clearInterval(interval);interval=setInterval(loop,50)}
+function resetGame(){x=50;speed=0;score=0;driftCount=0;playing=false;clearInterval(interval);document.getElementById('score').innerText=0;document.getElementById('speed').innerText=0;car.style.left='50%'}
+function loop(){
+if(accOn) speed+=gear*2; if(brakeOn) speed-=8; if(!accOn&&!brakeOn&&speed>0) speed-=1;
+if(speed<0) speed=0; if(speed>180) speed=180;
+x+=dir*(2+speed/30); if(x<15) x=15; if(x>85) x=85;
+car.style.left=x+'%';
+score+=Math.floor(speed/20);
+document.getElementById('speed').innerText=Math.floor(speed);
+document.getElementById('score').innerText=score;
+document.getElementById('road').style.top=(parseInt(document.getElementById('road').style.top||0)+speed/5)+'px';
+}
+</script>
+</body>
+</html>
